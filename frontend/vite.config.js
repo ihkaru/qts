@@ -4,12 +4,9 @@ import { defineConfig } from 'vite';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  // --- PLUGINS ---
-  // Daftar plugin yang digunakan, dalam kasus ini hanya Vue.js.
+  root: './src',
   plugins: [
     vue({
-      // Baris ini penting untuk Framework7/Swiper agar tidak dianggap error oleh compiler Vue.
-      // Anda sudah benar melakukannya, jadi kita pertahankan.
       template: {
         compilerOptions: {
           isCustomElement: (tag) => tag.includes('swiper-'),
@@ -17,38 +14,24 @@ export default defineConfig({
       },
     }),
   ],
-
-  // --- RESOLVE ---
-  // Mengatur bagaimana Vite menyelesaikan path impor.
   resolve: {
     alias: {
-      // Ini adalah konfigurasi alias path yang benar.
-      // '@' akan menunjuk langsung ke direktori 'src'.
-      // Ini akan bekerja bersamaan dengan 'paths' di tsconfig.json Anda.
       '@': path.resolve(__dirname, './src'),
     },
   },
-
-  // --- BUILD OPTIONS ---
-  // Konfigurasi untuk proses build produksi.
   build: {
-    // Direktori output untuk hasil build, relatif terhadap root proyek.
-    // Framework7 secara default menggunakan 'www'.
     outDir: './www',
-    // Kosongkan direktori output sebelum setiap build.
     emptyOutDir: true,
   },
-
-  // --- SERVER OPTIONS ---
-  // Konfigurasi untuk development server.
   server: {
-    // Membuat server dapat diakses dari jaringan lokal (berguna untuk testing di perangkat mobile).
     host: true,
+    proxy: {
+      '/api': {
+        target: 'http://backend.test',
+        changeOrigin: true,
+      },
+    },
   },
-
-  // --- OPSI LAINNYA ---
-  // Mengatur base URL aplikasi. Kosong ('') berarti path relatif.
   base: '',
-  // Direktori untuk file statis (seperti favicon).
   publicDir: './public',
 });

@@ -12,6 +12,6 @@ class Candle extends Model
         'low',
         'close',
         'volume',
-        'timestamp',
+        'time',
     ];
 }

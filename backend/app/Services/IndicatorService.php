@@ -95,36 +95,62 @@ class IndicatorService
         return $sma;
     }
 
+    public function calculateAtr(array $candles, int $period = 14): array
+    {
+        $tr = [];
+        for ($i = 1; $i < count($candles); $i++) {
+            $high = $candles[$i]['h'];
+            $low = $candles[$i]['l'];
+            $prevClose = $candles[$i - 1]['c'];
+            $tr[] = max($high - $low, abs($high - $prevClose), abs($low - $prevClose));
+        }
+
+        return $this->calculateEma($tr, $period);
+    }
+
     public function calculateThreePixelSignal(array $candles): array
     {
         $prices = array_column($candles, 'c');
         $volumes = array_column($candles, 'v');
 
+        $ema20 = $this->calculateEma($prices, 20);
         $ema50 = $this->calculateEma($prices, 50);
+        $ema200 = $this->calculateEma($prices, 200);
         [$macdLine, $signalLine, $histogram] = $this->calculateMacd($prices);
-        $volumeSma20 = $this->calculateSma($volumes, 20);
+        $vma20 = $this->calculateSma($volumes, 20);
+        $atr14 = $this->calculateAtr($candles, 14);
 
         $signals = [];
         for ($i = 0; $i < count($candles); $i++) {
-            $trend = null;
-            if ($ema50[$i] !== null) {
-                $trend = $prices[$i] > $ema50[$i] ? 1 : ($prices[$i] < $ema50[$i] ? -1 : 0);
+            $threshold = isset($atr14[$i - 1]) ? $atr14[$i - 1] * 0.3 : 0;
+
+            $pixel3 = 0; // Neutral
+            if (isset($ema200[$i]) && $prices[$i] > $ema200[$i] + $threshold) {
+                $pixel3 = 1; // Green
+            } elseif (isset($ema200[$i]) && $prices[$i] < $ema200[$i] - $threshold) {
+                $pixel3 = -1; // Red
             }
 
-            $momentum = null;
-            if (isset($histogram[$i]) && $histogram[$i] !== null) {
-                $momentum = $histogram[$i] > 0 ? 1 : ($histogram[$i] < 0 ? -1 : 0);
+            $pixel2 = 0; // Neutral
+            if (isset($ema20[$i], $ema50[$i]) && $ema20[$i] > $ema50[$i] + $threshold) {
+                $pixel2 = 1; // Green
+            } elseif (isset($ema20[$i], $ema50[$i]) && $ema20[$i] < $ema50[$i] - $threshold) {
+                $pixel2 = -1; // Red
             }
 
-            $volume = null;
-            if ($volumeSma20[$i] !== null) {
-                $volume = $volumes[$i] > $volumeSma20[$i] ? 1 : ($volumes[$i] < $volumeSma20[$i] ? -1 : 0);
+            $pixel1 = 0; // Neutral
+            if (isset($macdLine[$i], $signalLine[$i], $volumes[$i], $vma20[$i])) {
+                if ($macdLine[$i] > $signalLine[$i] && $volumes[$i] > $vma20[$i] * 1.5) {
+                    $pixel1 = 1; // Green
+                } elseif ($macdLine[$i] < $signalLine[$i] && $volumes[$i] < $vma20[$i] * 0.8) {
+                    $pixel1 = -1; // Red
+                }
             }
 
             $signals[] = [
-                'trend' => $trend,
-                'momentum' => $momentum,
-                'volume' => $volume,
+                'pixel1' => $pixel1,
+                'pixel2' => $pixel2,
+                'pixel3' => $pixel3,
             ];
         }
 

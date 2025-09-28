@@ -2,7 +2,7 @@ import axios from 'axios';
 
 class ChartApi {
   constructor() {
-    this.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+    this.baseURL = import.meta.env.VITE_API_URL || 'http://backend.test';
     this.timeout = 30000;
     this.client = axios.create({
       baseURL: this.baseURL,

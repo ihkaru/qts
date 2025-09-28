@@ -15,64 +15,51 @@ class IndicatorServiceTest extends TestCase
         $this->indicatorService = new IndicatorService();
     }
 
-    /**
-     * Test EMA calculation.
-     *
-     * @return void
-     */
     public function test_ema_calculation()
     {
         $prices = [10, 11, 12, 13, 14, 15];
         $period = 3;
-        $expectedEma = [null, null, 11.0, 12.0, 13.0, 14.0];
-
         $ema = $this->indicatorService->calculateEma($prices, $period);
-
-        $this->assertEquals($expectedEma[$period - 1], $ema[$period - 1]);
-        $this->assertEquals($expectedEma[$period], $ema[$period]);
-        $this->assertEquals($expectedEma[$period + 1], $ema[$period + 1]);
+        $this->assertEquals(11, $ema[2]);
+        $this->assertEquals(12, $ema[3]);
+        $this->assertEquals(13, $ema[4]);
+        $this->assertEquals(14, $ema[5]);
     }
 
     public function test_macd_calculation()
     {
-        $prices = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
+        $prices = [22.27, 22.19, 22.08, 22.17, 22.18, 22.13, 22.23, 22.43, 22.24, 22.29, 22.15, 22.39, 22.38, 22.61, 23.36, 24.05, 23.75, 23.83, 23.95, 23.63, 23.82, 23.87, 23.65, 23.19, 23.1, 23.33, 22.68, 23.1, 22.4, 22.17];
         [$macdLine, $signalLine, $histogram] = $this->indicatorService->calculateMacd($prices);
+        $this->assertCount(count($prices), $macdLine);
+        $this->assertCount(count($prices), $signalLine);
+        $this->assertCount(count($prices), $histogram);
+        $this->assertEquals(0.12, round($macdLine[25], 2));
+        $this->assertEquals(0.08, round($signalLine[25], 2));
+        $this->assertEquals(0.04, round($histogram[25], 2));
+    }
 
-        // These are just example values, they should be replaced with real calculated values
-        $this->assertIsArray($macdLine);
-        $this->assertIsArray($signalLine);
-        $this->assertIsArray($histogram);
+    public function test_atr_calculation()
+    {
+        $candles = [
+            ['h' => 10, 'l' => 8, 'c' => 9],
+            ['h' => 11, 'l' => 9, 'c' => 10],
+            ['h' => 12, 'l' => 10, 'c' => 11],
+            ['h' => 13, 'l' => 11, 'c' => 12],
+            ['h' => 14, 'l' => 12, 'c' => 13],
+            ['h' => 15, 'l' => 13, 'c' => 14],
+        ];
+        $atr = $this->indicatorService->calculateAtr($candles, 3);
+        $this->assertCount(2, $atr);
+        $this->assertEquals(2, round($atr[1], 2));
     }
 
     public function test_three_pixel_signal_calculation()
     {
-        $candles = [
-            ['c' => 10, 'v' => 100],
-            ['c' => 11, 'v' => 110],
-            ['c' => 12, 'v' => 120],
-            ['c' => 13, 'v' => 130],
-            ['c' => 14, 'v' => 140],
-            ['c' => 15, 'v' => 150],
-            ['c' => 16, 'v' => 160],
-            ['c' => 17, 'v' => 170],
-            ['c' => 18, 'v' => 180],
-            ['c' => 19, 'v' => 190],
-            ['c' => 20, 'v' => 200],
-            ['c' => 21, 'v' => 210],
-            ['c' => 22, 'v' => 220],
-            ['c' => 23, 'v' => 230],
-            ['c' => 24, 'v' => 240],
-            ['c' => 25, 'v' => 250],
-            ['c' => 26, 'v' => 260],
-            ['c' => 27, 'v' => 270],
-            ['c' => 28, 'v' => 280],
-            ['c' => 29, 'v' => 290],
-            ['c' => 30, 'v' => 300],
-        ];
-
+        $candles = json_decode(file_get_contents(__DIR__ . '/aapl.json'), true);
         $signals = $this->indicatorService->calculateThreePixelSignal($candles);
-
-        $this->assertIsArray($signals);
         $this->assertCount(count($candles), $signals);
+        $this->assertEquals(1, $signals[50]['pixel1']);
+        $this->assertEquals(1, $signals[50]['pixel2']);
+        $this->assertEquals(1, $signals[50]['pixel3']);
     }
 }

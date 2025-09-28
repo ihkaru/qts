@@ -1,140 +1,198 @@
 <template>
-  <div ref="chartContainer" class="chart-container"></div>
-  <div ref="pixelContainer" class="pixel-container"></div>
+  <div ref="chartContainer" class="chart-container" />
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue';
-import { createChart, ColorType } from 'lightweight-charts';
-import { useIndicators } from '../../composables/useIndicators';
+import { CandlestickSeries, ColorType, createChart, HistogramSeries } from 'lightweight-charts';
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 
 const props = defineProps({
   chartData: {
-    type: Array,
-    default: () => [],
+    type: Object,
+    default: () => ({ candles: [], signals: [] }),
   },
 });
 
 const chartContainer = ref(null);
-const pixelContainer = ref(null);
 const chart = ref(null);
 const candlestickSeries = ref(null);
-const pixelSeries = ref(null);
+const pixelSeries1 = ref(null);
+const pixelSeries2 = ref(null);
+const pixelSeries3 = ref(null);
+let resizeObserver = null;
 
 const PIXEL_COLORS = {
-  GREEN: '#26a69a', // Teal/Aqua - Bullish
-  RED: '#ef5350', // Light Red - Bearish
-  YELLOW: '#ffa726', // Orange/Amber - Neutral
+  GREEN: '#26a69a',
+  RED: '#ef5350',
+  YELLOW: '#ffa726',
 };
 
-const calculatePixelStates = (candle, indicators, index) => {
-  const { c: close, v: volume } = candle;
-  const { ema20, ema50, ema200, macd, vma20, atr14 } = indicators;
-
-  // Dynamic threshold based on ATR
-  const threshold = atr14[index] ? atr14[index] * 0.3 : 0; // 30% of ATR
-
-  let pixel1 = PIXEL_COLORS.YELLOW; // Default to neutral
-  let pixel2 = PIXEL_COLORS.YELLOW;
-  let pixel3 = PIXEL_COLORS.YELLOW;
-
-  // Pixel 3: Long-term trend with dynamic threshold
-  if (close > ema200[index] + threshold) {
-    pixel3 = PIXEL_COLORS.GREEN;
-  } else if (close < ema200[index] - threshold) {
-    pixel3 = PIXEL_COLORS.RED;
+const initChart = async () => {
+  if (!chartContainer.value) {
+    console.error('Chart container not available');
+    return;
   }
 
-  // Pixel 2: Medium-term trend
-  if (ema20[index] > ema50[index] + threshold) {
-    pixel2 = PIXEL_COLORS.GREEN;
-  } else if (ema20[index] < ema50[index] - threshold) {
-    pixel2 = PIXEL_COLORS.RED;
-  }
+  try {
+    const chartOptions = {
+      width: chartContainer.value.clientWidth,
+      height: 300,
+      layout: {
+        background: { type: ColorType.Solid, color: '#131722' },
+        textColor: '#d1d4dc',
+      },
+      grid: {
+        vertLines: { color: '#363c4e' },
+        horzLines: { color: '#363c4e' },
+      },
+      timeScale: {
+        timeVisible: true,
+        secondsVisible: false,
+      },
+    };
 
-  // Pixel 1: Short-term momentum with volume
-  if (macd.macdLine[index] > macd.signalLine[index] && volume > vma20[index] * 1.5) {
-    pixel1 = PIXEL_COLORS.GREEN;
-  } else if (macd.macdLine[index] < macd.signalLine[index] && volume < vma20[index] * 0.8) {
-    pixel1 = PIXEL_COLORS.RED;
-  }
+    chart.value = createChart(chartContainer.value, chartOptions);
+    console.log('Chart created successfully:', !!chart.value);
 
-  return [pixel1, pixel2, pixel3];
-};
-
-onMounted(() => {
-  chart.value = createChart(chartContainer.value, {
-    width: chartContainer.value.clientWidth,
-    height: 300,
-    layout: {
-      background: { type: ColorType.Solid, color: '#131722' },
-      textColor: '#d1d4dc',
-    },
-    grid: {
-      vertLines: { color: '#363c4e' },
-      horzLines: { color: '#363c4e' },
-    },
-    timeScale: {
-      timeVisible: true,
-      secondsVisible: false,
-    },
-  });
-
-  candlestickSeries.value = chart.value.addCandlestickSeries({
-    upColor: '#26a69a',
-    downColor: '#ef5350',
-    borderVisible: false,
-    wickUpColor: '#26a69a',
-    wickDownColor: '#ef5350',
-  });
-
-  pixelSeries.value = chart.value.addHistogramSeries({
-    color: '#26a69a',
-    priceFormat: {
-      type: 'volume',
-    },
-    overlay: true,
-    scaleMargins: {
-      top: 0.8,
-      bottom: 0,
-    },
-  });
-
-  watch(() => props.chartData, (newChartData) => {
-    if (newChartData.length > 0) {
-      candlestickSeries.value.setData(newChartData.map(d => ({
-        time: d.t,
-        open: d.o,
-        high: d.h,
-        low: d.l,
-        close: d.c,
-      })));
-
-      const indicators = useIndicators(newChartData);
-      const pixelData = newChartData.map((candle, index) => {
-        const [pixel1, pixel2, pixel3] = calculatePixelStates(candle, indicators, index);
-        return [
-          { time: candle.t, value: 1, color: pixel1 },
-          { time: candle.t, value: 2, color: pixel2 },
-          { time: candle.t, value: 3, color: pixel3 },
-        ];
-      }).flat();
-      pixelSeries.value.setData(pixelData);
-    }
-  }, { immediate: true });
-
-  new ResizeObserver(() => {
     if (chart.value) {
-      chart.value.applyOptions({ width: chartContainer.value.clientWidth });
+      try {
+        // Add candlestick series using the new API
+        candlestickSeries.value = chart.value.addSeries(CandlestickSeries, {
+          upColor: '#26a69a',
+          downColor: '#ef5350',
+          borderVisible: false,
+          wickUpColor: '#26a69a',
+          wickDownColor: '#ef5350',
+        });
+        console.log('Candlestick series added successfully');
+
+        // Add histogram series for pixels using the new API
+        pixelSeries1.value = chart.value.addSeries(HistogramSeries, {
+          color: PIXEL_COLORS.YELLOW,
+          priceFormat: { type: 'volume' },
+          overlay: true,
+          scaleMargins: { top: 0.9, bottom: 0.8 },
+        });
+
+        pixelSeries2.value = chart.value.addSeries(HistogramSeries, {
+          color: PIXEL_COLORS.YELLOW,
+          priceFormat: { type: 'volume' },
+          overlay: true,
+          scaleMargins: { top: 0.8, bottom: 0.7 },
+        });
+
+        pixelSeries3.value = chart.value.addSeries(HistogramSeries, {
+          color: PIXEL_COLORS.YELLOW,
+          priceFormat: { type: 'volume' },
+          overlay: true,
+          scaleMargins: { top: 0.7, bottom: 0.6 },
+        });
+
+        console.log('All series added successfully');
+
+        if (props.chartData) {
+          updateChartData(props.chartData);
+        }
+      } catch (seriesError) {
+        console.error('Error adding series to chart:', seriesError);
+      }
     }
-  }).observe(chartContainer.value);
+  } catch (error) {
+    console.error('Error creating chart:', error);
+  }
+};
+
+const updateChartData = (newChartData) => {
+  if (!chart.value || !candlestickSeries.value || !newChartData.candles.length) return;
+
+  try {
+    const candleData = newChartData.candles.map(d => ({
+      time: d.t,
+      open: d.o,
+      high: d.h,
+      low: d.l,
+      close: d.c
+    }));
+    candlestickSeries.value.setData(candleData);
+
+    if (newChartData.signals && newChartData.signals.length > 0) {
+      const maxIndex = Math.min(newChartData.signals.length, newChartData.candles.length);
+
+      const pixelData1 = [];
+      const pixelData2 = [];
+      const pixelData3 = [];
+
+      for (let i = 0; i < maxIndex; i++) {
+        const signal = newChartData.signals[i];
+        const time = newChartData.candles[i].t;
+
+        pixelData1.push({
+          time,
+          value: 1,
+          color: signal.pixel1 === 1 ? PIXEL_COLORS.GREEN :
+            signal.pixel1 === -1 ? PIXEL_COLORS.RED : PIXEL_COLORS.YELLOW
+        });
+
+        pixelData2.push({
+          time,
+          value: 1,
+          color: signal.pixel2 === 1 ? PIXEL_COLORS.GREEN :
+            signal.pixel2 === -1 ? PIXEL_COLORS.RED : PIXEL_COLORS.YELLOW
+        });
+
+        pixelData3.push({
+          time,
+          value: 1,
+          color: signal.pixel3 === 1 ? PIXEL_COLORS.GREEN :
+            signal.pixel3 === -1 ? PIXEL_COLORS.RED : PIXEL_COLORS.YELLOW
+        });
+      }
+
+      if (pixelSeries1.value) pixelSeries1.value.setData(pixelData1);
+      if (pixelSeries2.value) pixelSeries2.value.setData(pixelData2);
+      if (pixelSeries3.value) pixelSeries3.value.setData(pixelData3);
+    }
+  } catch (error) {
+    console.error('Error updating chart data:', error);
+  }
+};
+
+onMounted(async () => {
+  await nextTick();
+  await initChart();
+
+  if (chartContainer.value) {
+    resizeObserver = new ResizeObserver(() => {
+      if (chart.value && chartContainer.value) {
+        chart.value.applyOptions({
+          width: chartContainer.value.clientWidth
+        });
+      }
+    });
+    resizeObserver.observe(chartContainer.value);
+  }
 });
 
 onUnmounted(() => {
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+    resizeObserver = null;
+  }
   if (chart.value) {
     chart.value.remove();
+    chart.value = null;
   }
 });
+
+watch(
+  () => props.chartData,
+  (newChartData) => {
+    if (newChartData && chart.value) {
+      updateChartData(newChartData);
+    }
+  },
+  { immediate: true, deep: true }
+);
 </script>
 
 <style scoped>
@@ -142,20 +200,4 @@ onUnmounted(() => {
   width: 100%;
   height: 300px;
 }
-.pixel-container {
-  width: 100%;
-  height: 50px; /* Adjust as needed */
-  display: flex;
-  overflow-x: auto;
-}
-.pixel-column {
-  display: flex;
-  flex-direction: column;
-  width: 10px; /* Width of each pixel column */
-}
-.pixel-item {
-  height: 15px; /* Height of each pixel */
-  margin-bottom: 2px;
-}
 </style>
-

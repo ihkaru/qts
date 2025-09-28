@@ -7,8 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class Signal extends Model
 {
     protected $fillable = [
+        'candle_time',
+        'indicator_name',
         'type',
-        'price',
-        'timestamp',
+        'confidence',
     ];
 }

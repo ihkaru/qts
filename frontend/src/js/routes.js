@@ -1,23 +1,17 @@
-
-import HomePage from '../pages/HomePage.vue';
 import AboutPage from '../pages/AboutPage.vue';
 import FormPage from '../pages/FormPage.vue';
-import ChartPage from '../pages/ChartPage.vue';
+import HomePage from '../pages/HomePage.vue';
 
+import DynamicRoutePage from '../pages/dynamic-route.vue';
 import LeftPage1 from '../pages/left-page-1.vue';
 import LeftPage2 from '../pages/left-page-2.vue';
-import DynamicRoutePage from '../pages/dynamic-route.vue';
+import NotFoundPage from '../pages/NotFoundPage.vue';
 import RequestAndLoad from '../pages/request-and-load.vue';
-import NotFoundPage from '../pages/404.vue';
 
 var routes = [
   {
     path: '/',
     component: HomePage,
-  },
-  {
-    path: '/chart/',
-    component: ChartPage,
   },
   {
     path: '/about/',

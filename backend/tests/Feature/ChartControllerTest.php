@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Services\FinnhubService;
 use App\Services\AlphaVantageService;
 use App\Services\YahooFinanceService;
+use App\Services\IndicatorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Mockery\MockInterface;
@@ -20,7 +22,7 @@ class ChartControllerTest extends TestCase
      */
     public function test_can_retrieve_chart_data()
     {
-        $this->mock(AlphaVantageService::class, function (MockInterface $mock) {
+        $this->mock(FinnhubService::class, function (MockInterface $mock) {
             $mock->shouldReceive('getCandles')->andReturn([
                 [
                     't' => 1735689600,
@@ -33,17 +35,36 @@ class ChartControllerTest extends TestCase
             ]);
         });
 
+        $this->mock(IndicatorService::class, function (MockInterface $mock) {
+            $mock->shouldReceive('calculateThreePixelSignal')->andReturn([
+                [
+                    'pixel1' => 1,
+                    'pixel2' => 1,
+                    'pixel3' => 1,
+                ]
+            ]);
+        });
+
         $response = $this->getJson('/api/chart/AAPL?resolution=D&from=1735689600&to=1735776000');
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                '*' => [
-                    't',
-                    'o',
-                    'h',
-                    'l',
-                    'c',
-                    'v',
+                'candles' => [
+                    '*' => [
+                        't',
+                        'o',
+                        'h',
+                        'l',
+                        'c',
+                        'v',
+                    ]
+                ],
+                'signals' => [
+                    '*' => [
+                        'pixel1',
+                        'pixel2',
+                        'pixel3',
+                    ]
                 ]
             ]);
     }

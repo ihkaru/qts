@@ -1,15 +1,16 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
+import chartApi from '../services/api/chartApi';
 
 export const useChartStore = defineStore('chart', () => {
   // State
   const symbol = ref('AAPL');
   const resolution = ref('D');
-  const chartData = ref([]);
+  const chartData = ref({ candles: [], signals: [] });
   const loading = ref(false);
 
   // Getters
-  const hasData = computed(() => chartData.value.length > 0);
+  const hasData = computed(() => chartData.value.candles.length > 0);
 
   // Actions
   async function fetchChartData(newSymbol, newResolution) {
@@ -22,7 +23,7 @@ export const useChartStore = defineStore('chart', () => {
       chartData.value = data;
     } catch (error) {
       console.error('Failed to fetch chart data:', error);
-      chartData.value = [];
+      chartData.value = { candles: [], signals: [] };
     } finally {
       loading.value = false;
     }

@@ -25,7 +25,7 @@ Mengembangkan aplikasi web charting pribadi yang mengimplementasikan sistem siny
 - **State Management:** Pinia (Vue 3 official state management)
 - **Build Tool:** Vite 5.x
 - **Charting Library:** TradingView Lightweight Charts v4.x
-- **Data Source:** Finnhub.io API (primary provider)
+- **Data Source:** Alpha Vantage (primary provider), [Yahoo Finance](https://github.com/scheb/yahoo-finance-api) as secondary provider
 - **Database:** MySQL (untuk caching data historis dan state management)
 - **Cache:** Redis (recommended) atau File-based
 - **Development Environment:** Windows 11, VSCode, Laravel Herd
