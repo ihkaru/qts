@@ -16,10 +16,10 @@
 
 ### Core Implementation
 - [x] T008 [P] Create `Candle`, `Signal`, and `Indicator` models in `backend/app/Models/`.
-- [x] T009 Create `FinnhubService` to fetch data from Finnhub.io API with Marketstack fallback in `backend/app/Services/`.
-- [x] T009.1 Create `MarketstackService` to fetch data from Marketstack API in `backend/app/Services/`.
+- [x] T009.2 Create `AlphaVantageService` to fetch data from Alpha Vantage API in `backend/app/Services/`.
+- [x] T009.3 Create `YahooFinanceService` to fetch data from Yahoo Finance API in `backend/app/Services/`.
 - [x] T010 Create `IndicatorService` to calculate technical indicators in `backend/app/Services/`.
-- [x] T011 Create `ChartController` to handle requests for chart data with fallback logic in `backend/app/Http/Controllers/`.
+- [x] T011 Create `ChartController` to handle requests for chart data using Alpha Vantage and Yahoo Finance in `backend/app/Http/Controllers/`.
 - [x] T012 Define the `/api/chart` route in `backend/routes/api.php`.
 
 ## Phase 3.3: Frontend Development

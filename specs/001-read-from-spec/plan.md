@@ -4,12 +4,12 @@
 **Input**: Feature specification from `specs/001-read-from-spec/spec.md`
 
 ## Summary
-This plan outlines the implementation of a quantitative trading signal indicator. The goal is to develop a web application that displays a candlestick chart with a custom "3-Pixel Signal" indicator. The system will provide clear buy/sell signals based on trend, momentum, and volume analysis. Due to Finnhub API limitations for historical data, Marketstack will be used as a fallback data source.
+This plan outlines the implementation of a quantitative trading signal indicator. The goal is to develop a web application that displays a candlestick chart with a custom "3-Pixel Signal" indicator. The system will provide clear buy/sell signals based on trend, momentum, and volume analysis. Alpha Vantage and Yahoo Finance will be used as primary data sources.
 
 ## Technical Context
 **Language/Version**: PHP 8.2+, Node.js 18+
-**Primary Dependencies**: Laravel 11.x, Framework7 v8.x, Vue 3, Pinia, TradingView Lightweight Charts v4.x, Guzzle (for API calls)
-**Data Sources**: Finnhub.io (primary), Marketstack (fallback for historical data)
+**Primary Dependencies**: Laravel 11.x, Framework7 v8.x, Vue 3, Pinia, TradingView Lightweight Charts v4.x, Guzzle (for API calls), scheb/yahoo-finance-api
+**Data Sources**: Alpha Vantage (primary), Yahoo Finance (fallback)
 **Storage**: MySQL, Redis (optional)
 **Testing**: PHPUnit, Vitest
 **Target Platform**: Web

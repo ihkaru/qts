@@ -31,86 +31,72 @@
 - Phase 3-4: Implementation execution (manual or via tools)
 
 ## Summary
-[Extract from feature spec: primary requirement + technical approach from research]
+The feature is to display a "3-Pixel Signal" indicator on a financial chart. The system will fetch data from Alpha Vantage and Yahoo Finance, calculate the indicator, and display it on the chart. The user will be able to see buy and sell signals on the chart.
 
 ## Technical Context
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [single/web/mobile - determines source structure]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: PHP ^8.2, Vue ^3.5.22
+**Primary Dependencies**: Laravel ^12.0, Framework7 ^8.3.4, Pinia ^3.0.3, Alpha Vantage API, Yahoo Finance API
+**Storage**: Database for caching historical data
+**Testing**: PHPUnit ^11.5.3, Vitest ^3.2.4
+**Target Platform**: Web
+**Project Type**: Web application (frontend + backend)
+**Performance Goals**: Cache historical chart data to optimize performance.
+**Constraints**: API rate limiting (60 requests per minute).
+**Scale/Scope**: Not specified.
 
 ## Constitution Check
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-- **I. Full-Stack Architecture**: Does the plan correctly identify and use the `frontend` and `backend` directory structure?
-- **II. Component-Based Frontend**: Does the plan involve creating Vue components, Pinia stores, and Composables for the frontend?
-- **III. API-Driven Communication**: Is there a clear plan for defining or using REST API endpoints for frontend-backend communication?
-- **IV. Test-Driven Development**: Does the plan include tasks for writing tests (Vitest for frontend, PHPUnit for backend) before implementation?
-- **V. Indicator-Centric Logic**: If the feature involves financial indicators, does the plan ensure the logic is tested and adheres to the specification?
+- **I. Full-Stack Architecture**: Does the plan correctly identify and use the `frontend` and `backend` directory structure? - PASS
+- **II. Component-Based Frontend**: Does the plan involve creating Vue components, Pinia stores, and Composables for the frontend? - PASS
+- **III. API-Driven Communication**: Is there a clear plan for defining or using REST API endpoints for frontend-backend communication? - PASS
+- **IV. Test-Driven Development**: Does the plan include tasks for writing tests (Vitest for frontend, PHPUnit for backend) before implementation? - PASS
+- **V. Indicator-Centric Logic**: If the feature involves financial indicators, does the plan ensure the logic is tested and adheres to the specification? - PASS
 
 ## Project Structure
 
 ### Documentation (this feature)
 ```
-specs/[###-feature]/
+specs/main/
 ├── plan.md              # This file (/plan command output)
 ├── research.md          # Phase 0 output (/plan command)
 ├── data-model.md        # Phase 1 output (/plan command)
 ├── quickstart.md        # Phase 1 output (/plan command)
-├── contracts/           # Phase 1 output (/plan command)
+├── contracts/
+│   └── openapi.yml      # Phase 1 output (/plan command)
 └── tasks.md             # Phase 2 output (/tasks command - NOT created by /plan)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 ```
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
 backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
+├── app/
+│   ├── Http/
+│   │   └── Controllers/
+│   │       └── ChartController.php
+│   ├── Models/
+│   │   ├── Candle.php
+│   │   ├── Indicator.php
+│   │   └── Signal.php
+│   └── Services/
+│       ├── AlphaVantageService.php
+│       └── YahooFinanceService.php
 └── tests/
+    └── Feature/
+        └── ChartControllerTest.php
 
 frontend/
 ├── src/
 │   ├── components/
+│   │   └── chart/
 │   ├── pages/
+│   │   └── ChartPage.vue
 │   └── services/
+│       └── api/
 └── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: The project is a web application with a `frontend` and `backend` directory. The backend is a Laravel application and the frontend is a Vue application.
 
 ## Phase 0: Outline & Research
 1. **Extract unknowns from Technical Context** above:
@@ -206,17 +192,17 @@ directories captured above]
 *This checklist is updated during execution flow*
 
 **Phase Status**:
-- [ ] Phase 0: Research complete (/plan command)
-- [ ] Phase 1: Design complete (/plan command)
+- [x] Phase 0: Research complete (/plan command)
+- [x] Phase 1: Design complete (/plan command)
 - [ ] Phase 2: Task planning complete (/plan command - describe approach only)
 - [ ] Phase 3: Tasks generated (/tasks command)
 - [ ] Phase 4: Implementation complete
 - [ ] Phase 5: Validation passed
 
 **Gate Status**:
-- [ ] Initial Constitution Check: PASS
-- [ ] Post-Design Constitution Check: PASS
-- [ ] All NEEDS CLARIFICATION resolved
+- [x] Initial Constitution Check: PASS
+- [x] Post-Design Constitution Check: PASS
+- [x] All NEEDS CLARIFICATION resolved
 - [ ] Complexity deviations documented
 
 ---

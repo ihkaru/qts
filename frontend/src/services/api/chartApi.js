@@ -12,9 +12,8 @@ class ChartApi {
 
   async getChartData(symbol, resolution, from, to) {
     try {
-      const response = await this.client.get('/api/chart', {
+      const response = await this.client.get(`/api/chart/${symbol}`, {
         params: {
-          symbol,
           resolution,
           from,
           to,

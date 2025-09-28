@@ -6,5 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Signal extends Model
 {
-    //
+    protected $fillable = [
+        'type',
+        'price',
+        'timestamp',
+    ];
 }

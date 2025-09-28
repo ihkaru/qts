@@ -44,6 +44,10 @@
       dividers-ios
     >
       <f7-list-item
+        link="/chart/"
+        title="Chart"
+      />
+      <f7-list-item
         link="/about/"
         title="About"
       />

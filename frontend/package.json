@@ -11,7 +11,8 @@
     "dev": "cross-env NODE_ENV=development vite",
     "build": "cross-env NODE_ENV=production vite build && npx workbox generateSW workbox-config.js",
     "lint": "eslint .",
-    "test": "vitest",    "build-capacitor-ios": "cross-env NODE_ENV=production vite build && npx cap copy ios",
+    "test": "vitest",
+    "build-capacitor-ios": "cross-env NODE_ENV=production vite build && npx cap copy ios",
     "build-capacitor-android": "cross-env NODE_ENV=production vite build && npx cap copy android",
     "postinstall": "cpy --flat ./node_modules/framework7-icons/fonts/*.* ./src/fonts/ && cpy --flat ./node_modules/material-icons/iconfont/*.* ./src/fonts/"
   },
@@ -54,6 +55,7 @@
     "eslint": "^9.36.0",
     "eslint-plugin-vue": "^10.5.0",
     "globals": "^16.4.0",
+    "jsdom": "^27.0.0",
     "postcss-preset-env": "^10.4.0",
     "sass": "^1.93.2",
     "vite": "^7.1.7",

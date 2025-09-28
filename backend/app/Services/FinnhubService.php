@@ -10,9 +10,10 @@ class FinnhubService
     protected $client;
     protected $baseUrl = 'https://finnhub.io/api/v1/';
     protected $apiKey;
-    protected $marketstackService;
+    protected $alphaVantageService;
+    protected $yahooFinanceService;
 
-    public function __construct(MarketstackService $marketstackService)
+    public function __construct(AlphaVantageService $alphaVantageService, YahooFinanceService $yahooFinanceService)
     {
         $this->apiKey = env('FINNHUB_API_KEY');
         $this->client = new Client([
@@ -21,7 +22,8 @@ class FinnhubService
                 'token' => $this->apiKey,
             ],
         ]);
-        $this->marketstackService = $marketstackService;
+        $this->alphaVantageService = $alphaVantageService;
+        $this->yahooFinanceService = $yahooFinanceService;
     }
 
     public function getCandles(string $symbol, string $resolution, int $from, int $to)
@@ -59,9 +61,14 @@ class FinnhubService
 
             return $candles;
         } catch (ClientException $e) {
-            // If Finnhub returns 403 Forbidden, try Marketstack as fallback
+            // If Finnhub returns 403 Forbidden, try Alpha Vantage as fallback
             if ($e->getCode() === 403) {
-                return $this->marketstackService->getCandles($symbol, $resolution, $from, $to);
+                try {
+                    return $this->alphaVantageService->getCandles($symbol, $resolution, $from, $to);
+                } catch (ClientException $e) {
+                    // If Alpha Vantage also fails, try Yahoo Finance
+                    return $this->yahooFinanceService->getCandles($symbol, $resolution, $from, $to);
+                }
             }
             throw $e;
         }

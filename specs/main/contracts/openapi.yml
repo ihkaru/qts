@@ -1,0 +1,50 @@
+openapi: 3.0.0
+info:
+  title: QTS API
+  version: 1.0.0
+paths:
+  /api/chart/{symbol}:
+    get:
+      summary: Get chart data for a symbol
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: timeframe
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A list of candles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Candle'
+components:
+  schemas:
+    Candle:
+      type: object
+      properties:
+        open:
+          type: number
+          format: float
+        high:
+          type: number
+          format: float
+        low:
+          type: number
+          format: float
+        close:
+          type: number
+          format: float
+        volume:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
