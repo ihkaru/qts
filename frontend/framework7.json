@@ -1,0 +1,27 @@
+{
+  "cwd": "C:\\projects\\qts\\frontend",
+  "type": [
+    "pwa",
+    "capacitor",
+    "web"
+  ],
+  "name": "QTA",
+  "pkg": "io.qta.main",
+  "framework": "vue",
+  "template": "split-view",
+  "cssPreProcessor": "scss",
+  "bundler": "vite",
+  "capacitor": {
+    "platforms": [
+      "ios",
+      "android"
+    ]
+  },
+  "theming": {
+    "customColor": false,
+    "color": "#007aff",
+    "darkMode": false,
+    "iconFonts": true
+  },
+  "customBuild": false
+}

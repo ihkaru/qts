@@ -47,7 +47,11 @@
 ## Constitution Check
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- **I. Full-Stack Architecture**: Does the plan correctly identify and use the `frontend` and `backend` directory structure?
+- **II. Component-Based Frontend**: Does the plan involve creating Vue components, Pinia stores, and Composables for the frontend?
+- **III. API-Driven Communication**: Is there a clear plan for defining or using REST API endpoints for frontend-backend communication?
+- **IV. Test-Driven Development**: Does the plan include tasks for writing tests (Vitest for frontend, PHPUnit for backend) before implementation?
+- **V. Indicator-Centric Logic**: If the feature involves financial indicators, does the plan ensure the logic is tested and adheres to the specification?
 
 ## Project Structure
 

@@ -1,0 +1,59 @@
+openapi: 3.0.0
+info:
+  title: Quantitative Trading Signal API
+  version: 1.0.0
+paths:
+  /api/chart:
+    get:
+      summary: Retrieve chart data
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema:
+            type: string
+          description: The financial symbol to retrieve data for (e.g., AAPL).
+        - name: resolution
+          in: query
+          required: true
+          schema:
+            type: string
+          description: The chart resolution (e.g., D for daily).
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: The start timestamp.
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: The end timestamp.
+      responses:
+        '200':
+          description: A list of candles.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Candle'
+components:
+  schemas:
+    Candle:
+      type: object
+      properties:
+        t: # timestamp
+          type: integer
+        o: # open
+          type: number
+        h: # high
+          type: number
+        l: # low
+          type: number
+        c: # close
+          type: number
+        v: # volume
+          type: number

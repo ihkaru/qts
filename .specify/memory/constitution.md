@@ -1,50 +1,45 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+- Version change: 1.0.0
+- Modified principles:
+  - [PRINCIPLE_1_NAME] -> I. Full-Stack Architecture
+  - [PRINCIPLE_2_NAME] -> II. Component-Based Frontend
+  - [PRINCIPLE_3_NAME] -> III. API-Driven Communication
+  - [PRINCIPLE_4_NAME] -> IV. Test-Driven Development
+  - [PRINCIPLE_5_NAME] -> V. Indicator-Centric Logic
+- Added sections: None
+- Removed sections: None
+- Templates requiring updates:
+  - ✅ .specify/templates/plan-template.md
+  - ✅ .specify/templates/spec-template.md
+  - ✅ .specify/templates/tasks-template.md
+- Follow-up TODOs:
+  - TODO(RATIFICATION_DATE): Set the initial ratification date.
+-->
+# Quantitative Trading Signal Indicator Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Full-Stack Architecture
+Development is strictly divided between the Laravel backend and the Framework7/Vue frontend. The backend is responsible for data processing, API provision, and business logic. The frontend is responsible for user interface, state management, and visualization.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Component-Based Frontend
+The frontend will be built using Vue 3 with Script Setup. State management will be handled by Pinia, and reusable logic will be encapsulated in Composables. Components should be small, focused, and independently testable.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. API-Driven Communication
+All communication between the frontend and backend will occur via a well-defined RESTful API. The backend will expose JSON endpoints, and the frontend will consume them using a dedicated API service layer.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Test-Driven Development (NON-NEGOTIABLE)
+TDD is mandatory. All new features, for both frontend and backend, must be accompanied by tests. Vitest will be used for the frontend, and PHPUnit for the backend. Code coverage should be monitored.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Indicator-Centric Logic
+The core logic of the application revolves around the accurate implementation of financial indicators. All indicator calculations must be thoroughly tested and validated against known sources. The implementation details in the project specification are the source of truth.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Development Workflow
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
-
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
-
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+The development process will follow the Gitflow workflow. All new features will be developed in feature branches. Code reviews are mandatory before merging to the `develop` branch.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+This constitution is the supreme governing document for this project. Any deviation must be justified and approved by the project lead. Amendments to this constitution require a new version to be ratified.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): Set the initial ratification date. | **Last Amended**: 2025-09-28
